@@ -23,9 +23,9 @@ import java.util.Map;
 /**
  * Drag the on-screen controls where you want them; the game draws them there (NX_TOUCH_LAYOUT in config.txt, read by
  * runtime/src/touch_layout.cpp). The d-pad and the A B X Y diamond move as a whole; L, ZL, R, ZR, - and + one by one;
- * the stick's ring too (STICK: the stick takes the touches of the half of the screen it is on). Controls that touch
- * each other are drawn red. Full screen like the game (same theme and system bars hidden the same way), so the
- * fractions of the screen mean the same.
+ * the stick's ring too (STICK: a fixed stick sits there, a floating one takes the touches of that half of the screen).
+ * Controls that touch each other are drawn red. Full screen like the game (same theme and system bars hidden the same
+ * way), so the fractions of the screen mean the same.
  */
 public class ControlsEditor extends Activity {
     // The game's layout (a copy of kP3P and the stick's place in runtime/src/touch_layout.cpp): name, label, x, y

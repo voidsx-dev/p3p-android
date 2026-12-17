@@ -11,6 +11,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 /** The launcher's look: colors, rounded cards, segmented choices and buttons, built in code (the app has no layout XML). */
@@ -105,6 +106,52 @@ final class Ui {
         p.setBackground(pressable(c, shape(c, on ? ACCENT : PILL, 12, on ? 0 : STROKE), 12));
         p.setTextColor(on ? Color.WHITE : MUTED);
         p.setTypeface(on ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+    }
+
+    /** Called with dragging = true during a drag, then once with false when it ends. */
+    interface PercentListener {
+        void onPercentChange(int percent, boolean dragging);
+    }
+
+    static SeekBar addPercentSlider(LinearLayout parent, int min, int max, int percent,
+            final PercentListener listener) {
+        Context c = parent.getContext();
+        SeekBar bar = new SeekBar(c);
+        bar.setMin(min);
+        bar.setMax(max);
+        bar.setProgress(percent);
+        bar.setMinimumHeight(dp(c, 44));
+        bar.setProgressTintList(ColorStateList.valueOf(ACCENT));
+        bar.setThumbTintList(ColorStateList.valueOf(ACCENT));
+
+        final TextView amount = label(c, bar.getProgress() + "%");
+        amount.setGravity(Gravity.END);
+
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            boolean dragging;
+
+            @Override
+            public void onProgressChanged(SeekBar b, int now, boolean fromUser) {
+                amount.setText(now + "%");
+                if (fromUser) listener.onPercentChange(now, dragging);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar b) { dragging = true; }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar b) {
+                dragging = false;
+                listener.onPercentChange(b.getProgress(), false);
+            }
+        });
+
+        LinearLayout row = new LinearLayout(c);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.addView(bar, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        row.addView(amount, new LinearLayout.LayoutParams(dp(c, 52), LinearLayout.LayoutParams.WRAP_CONTENT));
+        parent.addView(row);
+        return bar;
     }
 
     /** A small outlined button for a row's action. */

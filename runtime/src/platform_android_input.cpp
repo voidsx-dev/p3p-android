@@ -292,11 +292,26 @@ int32_t on_input(android_app*, AInputEvent* e) {
         g_gamepad = false;
         size_t drawn = 0;
         touch_buttons(drawn);
-        if (drawn) {  // a drawn layout (touch_layout.cpp): its buttons first, the rest of the left half is the stick
-            uint64_t b = touch_hit(x / g_w, y / g_h, g_w / g_h);
-            bool left = !b && touch_stick_side(x / g_w);
-            Stick stick = b ? kNoStick : left ? kLeftStick : touch_right_stick() ? kRightStick : kNoStick;
-            if (b || stick) g_touches.push_back({AMotionEvent_getPointerId(e, index), x, y, x, y, stick, b, now});
+        if (drawn) {
+            // a drawn layout (touch_layout.cpp): its buttons first, then the stick: its half of the screen (floating)
+            // or its ring (fixed)
+            const float tx = x / g_w, ty = y / g_h, aspect = g_w / g_h;
+            const uint64_t b = touch_hit(tx, ty, aspect);
+            const bool fixed = touch_stick_is_fixed();
+            const bool stick_side = touch_stick_side(tx);
+            const bool left = !b && (fixed ? touch_hits_fixed_stick(tx, ty, aspect) : stick_side);
+            const bool right = !b && !left && !stick_side && touch_right_stick();
+            const Stick stick = left ? kLeftStick : right ? kRightStick : kNoStick;
+
+            float x0 = x, y0 = y;
+            if (left && fixed) {
+                float ring;
+                touch_stick_rest(x0, y0, ring);
+                x0 *= g_w;
+                y0 *= g_h;
+            }
+
+            if (b || stick) g_touches.push_back({AMotionEvent_getPointerId(e, index), x0, y0, x, y, stick, b, now});
         } else {
             bool left = x < g_w * 0.5f;
             g_touches.push_back({AMotionEvent_getPointerId(e, index), x, y, x, y, left ? kLeftStick : kNoStick,
@@ -366,13 +381,13 @@ void read_pad(PadState& p) {
 }
 
 // The drawn layout's buttons (brighter while pressed) and the stick under the thumb; nothing while a controller is
-// in use or for games without a drawn layout.
+// in use, for games without a drawn layout or at opacity 0.
 size_t touch_overlay(OverlayShape* out, size_t max) {
     size_t n = 0, k = 0;
     const TouchButton* b = touch_buttons(n);
     if (!n) return 0;
     std::lock_guard lk(g_in);
-    if (g_gamepad || !touch_enabled()) return 0;
+    if (g_gamepad || !touch_enabled() || touch_opacity_scale() == 0) return 0;
     // Dimmed to a third while nobody touches the screen (cutscenes, videos), back at once on the next touch.
     const bool idle = g_touches.empty() && monotonic_ns() - g_last_touch_ns > kTouchIdleNs;
     const float shade = touch_opacity_scale() * (idle ? 0.50f : 1.0f);
@@ -387,7 +402,7 @@ size_t touch_overlay(OverlayShape* out, size_t max) {
     for (const auto& l : g_latched) held |= l.button;
     for (size_t i = 0; i < n && k < max; i++)
         out[k++] = {b[i].x, b[i].y, b[i].r, std::min(1.0f, (held & b[i].button ? 0.60f : 0.28f) * shade), b[i].label};
-    // A stick under the thumb: its ring where the finger went down and the knob where it is now.
+    // A stick under the thumb: its ring around its centre and the knob where the finger is now.
     auto draw_stick = [&](const Touch& t) {
         if (k + 2 > max) return;
         float r = 0.12f, dx = (t.x - t.x0) / g_h, dy = (t.y - t.y0) / g_h;
@@ -397,10 +412,10 @@ size_t touch_overlay(OverlayShape* out, size_t max) {
     };
     if (stick) {
         draw_stick(*stick);
-    } else if (k < max) {  // where the stick goes
+    } else if (touch_stick_is_fixed() && k < max) {
         float sx, sy, sr;
         touch_stick_rest(sx, sy, sr);
-        out[k++] = {sx, sy, sr, std::min(1.0f, 0.08f * shade)};
+        out[k++] = {sx, sy, sr, std::min(1.0f, 0.18f * shade)};
     }
     if (camera) draw_stick(*camera);
     return k;

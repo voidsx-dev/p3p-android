@@ -191,10 +191,10 @@ bool touch_mirrored() {
     return on;
 }
 
-// NX_TOUCH_OPACITY (10..100, default 85): the drawn buttons' brightness relative to the original look.
+// NX_TOUCH_OPACITY (0..100, default 85): the drawn buttons' brightness relative to the original look.
 float touch_opacity_scale() {
     // Read on demand so opacity changes from the Quick Menu take effect immediately.
-    return float(std::clamp(env_int("NX_TOUCH_OPACITY", 85), 10, 100)) / 85.0f;
+    return float(std::clamp(env_int("NX_TOUCH_OPACITY", 85), 0, 100)) / 85.0f;
 }
 
 const TouchButton* touch_buttons(size_t& count) {
@@ -223,6 +223,22 @@ bool touch_stick_side(float x) {
     float sx, sy, sr;
     touch_stick_rest(sx, sy, sr);
     return sx < 0.5f ? x < 0.5f : x >= 0.5f;
+}
+
+bool touch_stick_is_fixed() {
+    static const bool fixed = [] {
+        const char* e = std::getenv("NX_TOUCH_STICK");
+        return e && std::strcmp(e, "fixed") == 0;
+    }();
+    return fixed;
+}
+
+bool touch_hits_fixed_stick(float x, float y, float aspect) {
+    float sx, sy, sr;
+    touch_stick_rest(sx, sy, sr);
+
+    const float distance = std::hypot((x - sx) * aspect, y - sy);
+    return distance < sr * 1.50f;
 }
 
 uint64_t touch_stick_full_button() { return layout() ? layout()->stick_full : 0; }

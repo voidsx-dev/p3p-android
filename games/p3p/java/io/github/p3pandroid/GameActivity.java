@@ -74,7 +74,20 @@ public class GameActivity extends NativeActivity {
         if (liveConfig == null) liveConfig = Launcher.readConfig(new java.io.File(Launcher.dataDir(), "config.txt"));
         liveConfig.put(key, val);
         Launcher.writeConfig(new java.io.File(Launcher.dataDir(), "config.txt"), liveConfig);
+        setRuntimeSwitch(key, val);
+    }
+
+    // Changes the running game only. applyLive() also saves to config.txt.
+    private void setRuntimeSwitch(String key, String val) {
         try { Os.setenv(key, val, true); } catch (Exception ignored) {}
+    }
+
+    private int readOpacity() {
+        try {
+            return Integer.parseInt(value("NX_TOUCH_OPACITY", ""));
+        } catch (NumberFormatException e) {
+            return Launcher.OPACITY_DEFAULT;
+        }
     }
 
     private TextView menuTitle(String text) {
@@ -132,25 +145,14 @@ public class GameActivity extends NativeActivity {
         controls.addView(controlsSwitch); panel.addView(controls);
 
         LinearLayout opacity = menuRow(Lang.t("Opacidad de los controles", "Control opacity"), Lang.t("El cambio se aplica inmediatamente.", "Change applies immediately."));
-        LinearLayout choices = new LinearLayout(this);
-        choices.setOrientation(LinearLayout.HORIZONTAL);
-        String currentOpacity = value("NX_TOUCH_OPACITY", "85");
-        for (String amount : new String[] {"35", "60", "85"}) {
-            final String selectedAmount = amount;
-            TextView pill = Ui.pill(this, selectedAmount + "%");
-            Ui.setSelected(this, pill, selectedAmount.equals(currentOpacity));
-            pill.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View view) {
-                    applyLive("NX_TOUCH_OPACITY", selectedAmount);
-                    if (quickMenu != null) quickMenu.dismiss();
-                    quickMenu = null;
-                    showQuickMenu();
-                }
-            });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(62), ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.leftMargin = dp(4); choices.addView(pill, lp);
-        }
-        opacity.addView(choices); panel.addView(opacity);
+        panel.addView(opacity);
+        Ui.addPercentSlider(panel, 0, 100, readOpacity(), new Ui.PercentListener() {
+            @Override public void onPercentChange(int percent, boolean dragging) {
+                String chosen = String.valueOf(percent);
+                if (dragging) setRuntimeSwitch("NX_TOUCH_OPACITY", chosen);
+                else applyLive("NX_TOUCH_OPACITY", chosen);
+            }
+        });
 
         LinearLayout fps = menuRow(Lang.t("Contador de FPS", "FPS counter"), null);
         Switch fpsSwitch = new Switch(this);

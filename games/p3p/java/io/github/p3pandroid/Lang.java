@@ -316,6 +316,8 @@ final class Lang {
         put("Small", "Petite", "Klein", "Piccola", "Pequeno", "小", "작게", "小", "小");
         put("Normal", "Normale", "Normal", "Normale", "Normal", "標準", "보통", "标准", "標準");
         put("Large", "Grande", "Groß", "Grande", "Grande", "大", "크게", "大", "大");
+        put("Floating", "Flottant", "Schwebend", "Mobile", "Flutuante", "フローティング", "플로팅", "浮动", "浮動");
+        put("Fixed", "Fixe", "Fest", "Fisso", "Fixo", "固定", "고정", "固定", "固定");
         put("Button opacity", "Opacité des boutons", "Deckkraft der Tasten", "Opacità dei pulsanti",
                 "Opacidade dos botões", "ボタンの不透明度", "버튼 불투명도", "按键不透明度", "按鍵不透明度");
         put("Button layout style", "Disposition des boutons", "Tastenanordnung", "Disposizione dei pulsanti",
