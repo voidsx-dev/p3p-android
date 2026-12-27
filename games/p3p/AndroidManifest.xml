@@ -3,9 +3,10 @@
      (games/p3p/java: Launcher.java, which writes config.txt). The game data from the player's own dump (exefs/,
      extract/romfs/, spirv/: games/p3p/tools/prepare_data.ps1) lives in Internal storage/Persona 3 Portable, which needs
      all-files access. The native build (NX_NCE, build_android.cmd -Nce) holds no game code: it runs exefs/ as it is.
-     The recompiled build (analysis/ and the game's code compiled in) is private to the owner of the game. -->
+     The recompiled build (analysis/ and the game's code compiled in) is private to the owner of the game.
+     The package is not the original app's (io.github.p3pandroid, still the Java package): the two install side by side. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="io.github.p3pandroid"
+    package="io.github.p3pandroid.steam"
     android:versionCode="13"
     android:versionName="0.6.0">
 
@@ -13,24 +14,27 @@
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <!-- Steam (steam/SteamSession.java), only when the player turns it on. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Vulkan 1.1: the mid-range GPUs the port targets (Adreno 610, PowerVR BXM) have nothing newer. -->
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x401000" android:required="true" />
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <application
-        android:label="P3P"
+        android:label="P3P Steam"
         android:requestLegacyExternalStorage="true"
         android:hasCode="true"
         android:extractNativeLibs="true"
-        android:debuggable="true"
+        android:debuggable="false"
+        android:allowBackup="false"
         android:isGame="true"
         android:appCategory="game"
         android:largeHeap="true"
         android:theme="@style/Fullscreen">
         <!-- Home screen: data check, options (config.txt), then the game. -->
         <activity
-            android:name=".Launcher"
+            android:name="io.github.p3pandroid.Launcher"
             android:exported="true"
             android:theme="@style/Fullscreen"
             android:screenOrientation="sensorLandscape"
@@ -42,29 +46,44 @@
         </activity>
         <!-- RomFS mod manager. -->
         <activity
-            android:name=".ModManagerActivity"
+            android:name="io.github.p3pandroid.ModManagerActivity"
             android:exported="false"
             android:theme="@style/Fullscreen"
             android:screenOrientation="sensorLandscape" />
         <!-- Controller mapping (NX_PAD_MAP): the player's own buttons and sticks. The keyboard and navigation changes are
              handled here because plugging a pad in raises them, and the screen must not restart in the middle of a capture. -->
         <activity
-            android:name=".ControllerMapActivity"
+            android:name="io.github.p3pandroid.ControllerMapActivity"
             android:exported="false"
             android:theme="@style/Fullscreen"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
         <!-- Read-only device, memory, GPU and game-data diagnostics. -->
         <activity
-            android:name=".DiagnosticsActivity"
+            android:name="io.github.p3pandroid.DiagnosticsActivity"
             android:exported="false"
             android:theme="@style/Fullscreen"
             android:screenOrientation="sensorLandscape" />
+        <!-- Steam log in: name, password and Steam Guard. -->
+        <activity
+            android:name="io.github.p3pandroid.SteamLoginActivity"
+            android:exported="false"
+            android:theme="@style/Fullscreen"
+            android:screenOrientation="sensorLandscape"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density" />
+        <!-- Steam achievements: the list, and unlocking or removing one by hand. -->
+        <activity
+            android:name="io.github.p3pandroid.AchievementsActivity"
+            android:exported="false"
+            android:theme="@style/Fullscreen"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density" />
         <!-- Prepares the game once: checks the player's NSP and keys and translates its shaders (libp3pimport.so with
              libspirvharness.so, the shader translator). Its own process, so the translator's runtime never shares
              the game's. -->
         <activity
-            android:name=".ImportActivity"
+            android:name="io.github.p3pandroid.ImportActivity"
             android:exported="false"
             android:process=":import"
             android:theme="@android:style/Theme.Material.NoActionBar"
@@ -72,7 +91,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" />
         <!-- Where the on-screen controls go (NX_TOUCH_LAYOUT), full screen like the game. -->
         <activity
-            android:name=".ControlsEditor"
+            android:name="io.github.p3pandroid.ControlsEditor"
             android:exported="false"
             android:theme="@style/Fullscreen"
             android:screenOrientation="sensorLandscape"
@@ -81,7 +100,7 @@
              runtime ending its process when the game closes leaves the launcher running. Exported: test runs start it
              directly (tools/push_android.ps1). -->
         <activity
-            android:name=".GameActivity"
+            android:name="io.github.p3pandroid.GameActivity"
             android:process=":game"
             android:exported="true"
             android:screenOrientation="sensorLandscape"

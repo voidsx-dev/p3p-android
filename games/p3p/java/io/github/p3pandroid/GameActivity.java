@@ -8,6 +8,8 @@ import android.content.Intent;
 import android.content.DialogInterface;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.system.Os;
 import android.view.Gravity;
@@ -21,6 +23,16 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
+
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+
+import io.github.p3pandroid.steam.Account;
+import io.github.p3pandroid.steam.Rules;
+import io.github.p3pandroid.steam.Stats;
+import io.github.p3pandroid.steam.SteamSession;
 
 /**
  * The game (libp3p.so), in its own process (":game", AndroidManifest.xml). Two jobs:
@@ -38,8 +50,17 @@ import android.widget.TextView;
 public class GameActivity extends NativeActivity {
     static final String EXTRA_URI = "game_uri", EXTRA_NAME = "game_name";
 
+    static final int STEAM_APP = 1809700;  // Persona 3 Portable on Steam
+
     private Dialog quickMenu;
     private java.util.Map<String, String> liveConfig;
+    private SteamSession steam;  // null: turned off, or not logged in
+    private Account account;
+    private Rules rules;  // null: achievements are not detected
+    private final Handler clock = new Handler(Looper.getMainLooper());
+
+    // The trophies the game awarded since the last call, a bit each (games/p3p/game.cpp).
+    private static native long nativeTrophies();
 
     @Override
     protected void onCreate(Bundle state) {
@@ -61,6 +82,71 @@ public class GameActivity extends NativeActivity {
         }
         super.onCreate(state);
         liveConfig = Launcher.readConfig(new java.io.File(Launcher.dataDir(), "config.txt"));
+        try {
+            account = new Account(getApplicationContext());
+            if (account.enabled() && account.loggedIn()) steam = new SteamSession(STEAM_APP, account, new SteamSession.Unlocked() {
+                @Override
+                public void unlocked(Stats.Achievement a) { showUnlocked(a.name(Lang.steam())); }
+            });
+            if (steam != null) detect();
+        } catch (Throwable ignored) {  // the game does not need Steam
+        }
+    }
+
+    private void detect() {
+        try (Reader in = new InputStreamReader(getAssets().open("achievements.txt"), StandardCharsets.UTF_8)) {
+            Rules read = Rules.read(in);
+            System.loadLibrary("p3p");  // loaded already, by NativeActivity: this lets nativeTrophies() find it
+            nativeTrophies();
+            rules = read;
+        } catch (Throwable e) {
+            account.log("steam: achievements are not detected: " + e);
+            return;
+        }
+        steam.completion(rules.completion());
+        clock.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                collect();
+                clock.postDelayed(this, 500);
+            }
+        }, 500);
+    }
+
+    private void collect() {
+        if (rules == null) return;
+        long earned = nativeTrophies();
+        for (int k = 0; earned != 0; k++, earned >>>= 1) {
+            if ((earned & 1) == 0) continue;
+            Rules.Rule r = rules.trophy(k);
+            if (r == null) continue;
+            account.log("steam: the game awarded trophy " + k + ": " + r.api + (r.verified ? "" : ", not verified: not unlocked"));
+            if (r.verified) steam.unlock(r.api);
+            else Toast.makeText(getApplicationContext(), Lang.f("Prueba: «%s» se desbloquearía ahora", "Test: “%s” would unlock now", r.title), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void showUnlocked(final String name) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                Toast.makeText(getApplicationContext(), Lang.f("Logro desbloqueado: %s", "Achievement unlocked: %s", name), Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    // Shown on Steam while the game is in front (the Quick menu included: it is a dialog and does not pause it).
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (steam != null) steam.foreground(true);
+    }
+
+    @Override
+    protected void onPause() {
+        collect();
+        if (steam != null) steam.foreground(false);
+        super.onPause();
     }
 
     private int dp(float value) { return Ui.dp(this, value); }
@@ -232,6 +318,7 @@ public class GameActivity extends NativeActivity {
 
     @Override
     protected void onDestroy() {
+        clock.removeCallbacksAndMessages(null);
         if (quickMenu != null && quickMenu.isShowing()) quickMenu.dismiss();
         super.onDestroy();
     }

@@ -2,6 +2,12 @@
 
 [0.6.0] - Unreleased
 
+Added
+
+- Steam (optional, off by default): log in with your own account from the launcher and Steam shows you in Persona 3 Portable while the game is in the foreground. A session on another device is never interrupted.
+- Steam achievements: a screen in the launcher with the game's achievements, where one can be unlocked or removed by hand. During play, the game's own trophies unlock them; one earned offline waits for a connection.
+- This fork has its own package (io.github.p3pandroid.steam), so it installs next to the original app. It is no longer debuggable, and its private files are left out of backups.
+
 Changed
 
 - The on-screen button appearance (On-screen button style: Nintendo Switch or Xbox) is now separate from the layout of a connected controller (Physical controller layout: Nintendo Switch, Xbox or PlayStation 2 / USB PS2). A PS2 setting saved by an older version is moved to the new option. The touch buttons no longer have a PS2 style.

@@ -102,7 +102,8 @@ if (Test-Path $java) {
     if ($LASTEXITCODE) { throw "javac failed" }
     $classes = @((Get-ChildItem "$out\classes" -Recurse -Filter *.class).FullName)
     $env:JAVA_HOME = $jdk
-    & "$bt\d8.bat" --release --min-api 30 --lib $jar --output "$out\dex" @classes
+    # Not d8.bat: cmd.exe takes 8191 characters at most, and the list of classes is longer.
+    & "$jdk\bin\java.exe" -cp "$bt\lib\d8.jar" com.android.tools.r8.D8 --release --min-api 30 --lib $jar --output "$out\dex" @classes
     if ($LASTEXITCODE) { throw "d8 failed" }
     [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($apk, "$out\dex\classes.dex", "classes.dex", "Optimal") | Out-Null
 }
@@ -113,6 +114,7 @@ if ($Game -eq "p3p" -and $Nce) {
         if (-not (Test-Path -LiteralPath $license -PathType Leaf)) { throw "missing compiler license: $license" }
         [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($apk, $license, "assets/licenses/$name", "Optimal") | Out-Null
     }
+    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($apk, "$root\games\p3p\achievements.txt", "assets/achievements.txt", "Optimal") | Out-Null
     if (@($apk.Entries | Where-Object { $_.FullName.EndsWith(".spv") -or $_.FullName.StartsWith("assets/spirv/") }).Count) {
         throw "P3P must generate game shaders locally; bundled SPIR-V is not allowed"
     }

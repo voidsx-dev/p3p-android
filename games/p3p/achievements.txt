@@ -1,0 +1,44 @@
+# Which achievement each thing the game reports is: <Steam's API name> = <condition> | <state> | <Steam's name: description>
+#   condition  trophy N  the game awards its own trophy N (games/p3p/trophies.h) and it was not met before
+#              all       every other achievement is unlocked
+#   state      verified    unlocks it on Steam
+#              unverified  only says, in the game and in the log, that it would
+# How these were verified: the game's own function was run for every event and gave these numbers at these thresholds, each
+# number was compared with Steam's description, and both ways the game reports them (its code: 11, its scripts: 26) were
+# seen to work on a phone. The others were not each seen in the game.
+ACHIEVEMENT_000 = all | verified | The Answer to Life: Earn all achievements.
+ACHIEVEMENT_001 = trophy 1 | verified | Monorail Inspection Complete: Defeat the Priestess.
+ACHIEVEMENT_002 = trophy 2 | verified | A New Persona-User: Defeat the Emperor and Empress.
+ACHIEVEMENT_003 = trophy 3 | verified | Hotel Investigation Squad: Defeat the Hierophant and Lovers.
+ACHIEVEMENT_004 = trophy 4 | verified | Bunker Debunked: Defeat the Chariot and Justice.
+ACHIEVEMENT_005 = trophy 5 | verified | Paulownia Mall Power Control: Defeat the Hermit.
+ACHIEVEMENT_006 = trophy 6 | verified | No More Bets: Defeat the Fortune and Strength.
+ACHIEVEMENT_007 = trophy 7 | verified | Settled the Score: Defeat the Hanged Man.
+ACHIEVEMENT_008 = trophy 8 | verified | To Live is to Oppose Death: Defeat Nyx Avatar.
+ACHIEVEMENT_009 = trophy 9 | verified | The Great Seal: Defeat Nyx.
+ACHIEVEMENT_010 = trophy 10 | verified | Fusion Expert: Perform 50 Persona fusions.
+ACHIEVEMENT_011 = trophy 11 | verified | Persona Memory Bank: Summon a Persona from the Compendium.
+ACHIEVEMENT_012 = trophy 12 | verified | A Cut Above: Defeat Elizabeth or Theodore.
+ACHIEVEMENT_013 = trophy 13 | verified | The Reaper Becomes the Reaped: Defeat The Reaper.
+ACHIEVEMENT_014 = trophy 14 | verified | That Special Someone: Enter a special relationship with someone.
+ACHIEVEMENT_015 = trophy 15 | verified | Flawless: Max out all social qualities.
+ACHIEVEMENT_016 = trophy 16 | verified | The Other Self: Awaken as a Persona-user.
+ACHIEVEMENT_017 = trophy 17 | verified | Thorough Bookkeeper: Complete the Persona Compendium.
+ACHIEVEMENT_018 = trophy 18 | verified | True Supporter: Max out a Social Link.
+ACHIEVEMENT_019 = trophy 19 | verified | Social Butterfly: Max out all social links.
+ACHIEVEMENT_020 = trophy 20 | verified | A Pair of Wild Cards: Beat the game with each protagonist.
+ACHIEVEMENT_021 = trophy 21 | verified | One Who Has Proven Their Power: Defeat Margaret.
+ACHIEVEMENT_022 = trophy 22 | verified | S.E.E.S. the Day: Rescue a missing person.
+ACHIEVEMENT_023 = trophy 23 | verified | Granter of Your Desires: Buy 5 things from Tanaka's Amazing Commodities.
+ACHIEVEMENT_024 = trophy 24 | verified | Moderate Bookkeeper: Register over 50% of the Compendium.
+ACHIEVEMENT_025 = trophy 25 | verified | Bond Maniac: Max out 10 Social Links.
+ACHIEVEMENT_026 = trophy 26 | verified | Advantage Mine: Enter a battle with Player Advantage.
+ACHIEVEMENT_027 = trophy 27 | verified | The Nose Doesn't Always Know: Experience a fusion accident.
+ACHIEVEMENT_028 = trophy 28 | verified | Displaying Adaptability: Switch Personas 5 times in 1 battle.
+ACHIEVEMENT_029 = trophy 29 | verified | Going Nova: Deal over 999 damage in 1 attack.
+ACHIEVEMENT_030 = trophy 30 | verified | Skilled Commander: Perform 50 All-Out Attacks.
+ACHIEVEMENT_031 = trophy 31 | verified | Tactical Fighter: Exploit enemy weaknesses 100 times.
+ACHIEVEMENT_032 = trophy 32 | verified | Grasping at Greed: Defeat a Golden Hand.
+ACHIEVEMENT_033 = trophy 33 | verified | Fashion Plate: Fight a battle in costume.
+ACHIEVEMENT_034 = trophy 34 | verified | Head of the Class: Rank #1 in your class on an exam.
+ACHIEVEMENT_035 = trophy 35 | verified | Special Fusion Expert: Use 4 or more Personas in a special fusion.

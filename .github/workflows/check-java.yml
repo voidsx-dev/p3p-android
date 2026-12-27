@@ -1,0 +1,49 @@
+name: check-java
+
+# The app's Java against the Android SDK and the Steam checks, on every push: no signing key, no APK.
+on:
+  push:
+    paths: ["games/p3p/java/**", "games/p3p/AndroidManifest.xml", "tests/*.java", ".github/workflows/check-java.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android platform
+        run: |
+          [ -f "$ANDROID_HOME/platforms/android-35/android.jar" ] || \
+            (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+
+      - name: Compile the app as build_apk.ps1 does
+        run: |
+          jar="$ANDROID_HOME/platforms/android-35/android.jar"
+          mkdir -p "$RUNNER_TEMP/app" "$RUNNER_TEMP/dex"
+          javac -encoding UTF-8 -source 1.8 -target 1.8 -Xlint:-options -bootclasspath "$jar" -d "$RUNNER_TEMP/app" \
+            $(find games/p3p/java -name '*.java')
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/35.* | tail -1)
+          "$bt/d8" --release --min-api 30 --lib "$jar" --output "$RUNNER_TEMP/dex" $(find "$RUNNER_TEMP/app" -name '*.class')
+          "$bt/aapt2" compile --dir android/res -o "$RUNNER_TEMP/res.zip"
+          "$bt/aapt2" link -o "$RUNNER_TEMP/base.apk" -I "$jar" --manifest games/p3p/AndroidManifest.xml "$RUNNER_TEMP/res.zip"
+
+      - name: Steam checks
+        run: |
+          s=games/p3p/java/io/github/p3pandroid/steam
+          mkdir -p "$RUNNER_TEMP/steam"
+          javac -encoding UTF-8 --release 8 -Xlint:-options -d "$RUNNER_TEMP/steam" \
+            $s/{Proto,WebSocket,SteamConnection,SteamLogin,SteamSession,Stats,SteamStats,Rules}.java tests/SteamTest.java
+          java -cp "$RUNNER_TEMP/steam" io.github.p3pandroid.steam.SteamTest & a=$!
+          java -cp "$RUNNER_TEMP/steam" io.github.p3pandroid.steam.SteamTest recovery & b=$!
+          wait $a
+          wait $b

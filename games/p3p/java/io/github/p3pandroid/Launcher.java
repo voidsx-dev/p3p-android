@@ -46,6 +46,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import io.github.p3pandroid.steam.Account;
+
 /**
  * The home screen in front of the game (GameActivity, a NativeActivity in its own process, libp3p.so): checks for the player's data in Internal
  * storage/Persona 3 Portable (asking for all-files access), shows the options and writes them to that folder's
@@ -67,7 +69,7 @@ import java.util.Map;
  *   controller   the on-screen button style (NX_TOUCH_STYLE: switch or xbox) and physical controller mapping style (NX_PAD_STYLE: switch, xbox or ps2);
  *               the touch buttons), the controllers Android sees, and the mapping screen (ControllerMapActivity, which
  *               writes NX_PAD_MAP: the player's own buttons and sticks)
- * and imports or exports the saves (user/save, SaveFiles.java): a ZIP or a folder in, a ZIP in Download out.
+ * and the Steam switch and account (steam/Account.java), and imports or exports the saves (user/save, SaveFiles.java): a ZIP or a folder in, a ZIP in Download out.
  * The game: the player picks their own NSP or XCI (Persona 3 Portable 1.0.0) and prod.keys here; ImportActivity checks
  * them and translates the game's shaders once, and every start reads the game from that file as it is (the runtime's
  * game_image.cpp, through NX_GAME_FD / NX_GAME_NAME / NX_KEYS). Nothing of the game is copied but its shaders. A data
@@ -106,7 +108,13 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
     TextView styleHintView;  // the line under the on-screen button style
     TextView padStyleHintView;  // the line under the physical controller layout
     Button play;
-    static final int PICK_ZIP = 1, PICK_FOLDER = 2, PICK_GAME = 3, PICK_KEYS = 4, PICK_ICON = 5, PREPARE = 6;
+    Account steam;
+    TextView steamStatus;
+    Button steamButton;
+    LinearLayout steamAchievements;  // the row: only with an account
+    TextView steamCount;
+    final List<TextView> steamPills = new ArrayList<>();
+    static final int PICK_ZIP = 1, PICK_FOLDER = 2, PICK_GAME = 3, PICK_KEYS = 4, PICK_ICON = 5, PREPARE = 6, STEAM_LOGIN = 7;
 
     String t(String spanish, String english) { return Lang.t(spanish, english); }
 
@@ -327,6 +335,7 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
         options.add(new Option("NX_PAD_STYLE", "Disposición del mando físico", "Physical controller layout", new String[] {"switch", "xbox", "ps2"},
                 new String[] {"Nintendo Switch", "Xbox", "PlayStation 2 / USB PS2"},
                 new String[] {"Nintendo Switch", "Xbox", "PlayStation 2 / USB PS2"}, 0));
+        steam = new Account(getApplicationContext());
         build();
     }
 
@@ -470,6 +479,8 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
             }
         });
 
+        buildSteam(root);
+
         // Mods manager: scans the existing mods/ folder and manages RomFS overlays.
         LinearLayout tools = section(root, t("Herramientas", "Tools"), null);
         addRow(tools, t("Gestor de mods", "Mod manager"), t("Abrir", "Open"), new View.OnClickListener() {
@@ -612,6 +623,70 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
         updateButtons(null);
     }
 
+    // Steam: a switch (off until the player turns it on) and the account. Not in config.txt, which is in shared storage.
+    void buildSteam(LinearLayout root) {
+        LinearLayout card = section(root, "Steam", t("Tus amigos te ven en Persona 3 Portable mientras juegas. Necesitas tener el juego en Steam. Sin conexión se juega igual.",
+                "Your friends see you in Persona 3 Portable while you play. You need to own the game on Steam. Offline play works the same."));
+        LinearLayout seg = new LinearLayout(this);
+        String[] labels = {t("Desactivado", "Off"), t("Activado", "On")};
+        for (int k = 0; k < 2; k++) {
+            final boolean on = k == 1;
+            TextView pill = Ui.pill(this, labels[k]);
+            pill.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    steam.enable(on);
+                    refreshSteam();
+                }
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(52), 1);
+            if (k > 0) lp.leftMargin = dp(6);
+            seg.addView(pill, lp);
+            steamPills.add(pill);
+        }
+        card.addView(seg);
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(10), 0, dp(5));
+        steamStatus = Ui.label(this, "");
+        row.addView(steamStatus, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        steamButton = Ui.action(this, "", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (steam.loggedIn() && !steam.expired()) {
+                    steam.logOut();
+                    refreshSteam();
+                } else {
+                    startActivityForResult(new Intent(Launcher.this, SteamLoginActivity.class), STEAM_LOGIN);
+                }
+            }
+        });
+        row.addView(steamButton);
+        card.addView(row);
+        steamAchievements = new LinearLayout(this);
+        steamAchievements.setGravity(Gravity.CENTER_VERTICAL);
+        steamAchievements.setPadding(0, dp(5), 0, dp(5));
+        steamCount = Ui.label(this, "");
+        steamAchievements.addView(steamCount, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        steamAchievements.addView(Ui.action(this, t("Abrir", "Open"), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) { startActivity(new Intent(Launcher.this, AchievementsActivity.class)); }
+        }));
+        card.addView(steamAchievements);
+    }
+
+    void refreshSteam() {
+        boolean on = steam.enabled(), in = steam.loggedIn(), expired = steam.expired();
+        Ui.setSelected(this, steamPills.get(0), !on);
+        Ui.setSelected(this, steamPills.get(1), on);
+        steamStatus.setText(expired ? t("La sesión de Steam caducó: vuelve a iniciarla.", "Your Steam login expired: log in again.")
+                : in ? Lang.f("Sesión iniciada: %s", "Logged in as %s", steam.account()) : t("Sin sesión iniciada", "Not logged in"));
+        steamAchievements.setVisibility(on && in && !expired ? View.VISIBLE : View.GONE);
+        String count = steam.achievements();
+        steamCount.setText(count == null ? t("Logros", "Achievements") : Lang.f("Logros: %s", "Achievements: %s", count));
+        steamButton.setText(in && !expired ? t("Cerrar sesión", "Log out") : t("Iniciar sesión", "Log in"));
+    }
+
     // The touch overlay offers visual styles only; physical PS2 mapping is configured separately.
     String styleHintText(int choice) {
         if (choice == 1) return t("Aspecto Xbox: los botones virtuales usan las posiciones y letras de Xbox.",
@@ -696,6 +771,7 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
             if ("NX_PAD_STYLE".equals(o.key) && padStyleHintView != null) padStyleHintView.setText(padStyleHintText(o.pick));
         }
         updatePadStatus();
+        refreshSteam();
         if (!hasAccess()) {
             status.setText(t("Hace falta el permiso de acceso a todos los archivos para leer los datos del juego.",
                     "All-files access is needed to read the game data."));

@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/voidsx-dev/p3p-android/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/voidsx-dev/p3p-android?label=release"></a>
+  <a href="https://github.com/tomandesMSH/PERSONA3portable-androidSteamSync/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/tomandesMSH/PERSONA3portable-androidSteamSync?include_prereleases&amp;label=release"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84">
   <img alt="ARM64" src="https://img.shields.io/badge/arch-ARM64-blue">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/voidsx-dev/p3p-android/releases"><strong>DOWNLOAD</strong></a> ·
+  <a href="https://github.com/tomandesMSH/PERSONA3portable-androidSteamSync/releases"><strong>DOWNLOAD</strong></a> ·
   <a href="CHANGELOG.md"><strong>CHANGELOG</strong></a> ·
   <a href="https://discord.gg/yF6FtNK6rM"><strong>DISCORD</strong></a>
 </p>
@@ -35,7 +35,7 @@ It is built upon the Android architecture of the original P5R Android project an
 
 ## Download
 
-Get the latest APK from the [GitHub Releases](https://github.com/voidsx-dev/p3p-android/releases) page. See the [changelog](CHANGELOG.md) for what changed in each version.
+Get the latest APK from the [GitHub Releases](https://github.com/tomandesMSH/PERSONA3portable-androidSteamSync/releases) page. See the [changelog](CHANGELOG.md) for what changed in each version.
 
 ---
 
@@ -51,6 +51,8 @@ Get the latest APK from the [GitHub Releases](https://github.com/voidsx-dev/p3p-
 - **Save management** — import and export your save files.
 - **Mod manager** — manage RomFS mods from inside the app, including CPK mods such as music replacers.
 - **Device diagnostics** — a read-only report of your device, memory, GPU, and game data.
+- **Steam presence** — optional, off by default: your own Steam account shows you in Persona 3 Portable while you play.
+- **Steam achievements** — see yours, and unlock or remove one by hand.
 - **Automatic language** — game text and subtitles follow your device language.
 - **Vulkan renderer** — graphics rendering through Vulkan.
 
@@ -70,7 +72,7 @@ Get the latest APK from the [GitHub Releases](https://github.com/voidsx-dev/p3p-
 
 ## Installation
 
-1. Download the latest APK from [GitHub Releases](https://github.com/voidsx-dev/p3p-android/releases).
+1. Download the latest APK from [GitHub Releases](https://github.com/tomandesMSH/PERSONA3portable-androidSteamSync/releases).
 2. Install the APK on your Android device.
 3. Open the app and grant the requested file access permission.
 4. Select your game file and your `prod.keys`.
@@ -109,6 +111,20 @@ A **PS2 pad on a USB (OTG) adapter** is supported too, with any layout. If some 
 While playing, the controller's **Home (Guide)** button opens the Quick menu.
 
 Controller support is new. If a controller does not work, report it with its name and ids (the mapping screen lists them) and your `nx.log`.
+
+---
+
+## Steam
+
+Off by default. In the launcher's **Steam** card, turn it on and log in with your own Steam account, which must own Persona 3 Portable. While the game is in the foreground, Steam shows you online and playing it.
+
+- Your password is sent to Steam encrypted and is never stored. The access token Steam gives is stored on the phone, encrypted with the Android Keystore. **Log out** deletes it; to revoke it at Steam too, remove the device in Steam's settings (Security, authorized devices).
+- If you are already playing on another device, that session is left alone and this one is not shown until it ends.
+- **Achievements** lists the game's achievements and which ones you have. You can unlock or remove them there, one at a time and after a confirmation. This changes your real Steam profile; removing one loses its date. Valve does not endorse tools that do this: use it at your own risk.
+- The game still reports its own trophies, and each is one of Steam's achievements (`games/p3p/achievements.txt`). What your save had already reached does not count, only what you reach while playing. It is unlocked on Steam as you earn it, or once there is a connection again, and the game says so when Steam has it.
+- Without a connection, or if Steam fails, the game plays as usual.
+
+This fork is a separate app (`io.github.p3pandroid.steam`, "P3P Steam") and installs next to the original. Both use the same `Persona 3 Portable` folder (saves, settings, prepared shaders): do not run the two at the same time.
 
 ---
 

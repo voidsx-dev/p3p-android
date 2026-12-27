@@ -34,6 +34,22 @@ final class Lang {
         return "en";
     }
 
+    /** The device's language as Steam calls it. */
+    static String steam() {
+        switch (DEVICE) {
+            case "es": return "spanish";
+            case "fr": return "french";
+            case "de": return "german";
+            case "it": return "italian";
+            case "pt": return "brazilian";
+            case "ja": return "japanese";
+            case "ko": return "koreana";
+            case "zh-Hans": return "schinese";
+            case "zh-Hant": return "tchinese";
+            default: return "english";
+        }
+    }
+
     static String t(String spanish, String english) {
         if (DEVICE.equals("es")) return spanish;
         if (DEVICE.equals("en")) return english;
@@ -1003,6 +1019,55 @@ final class Lang {
                 "将返回主界面。", "將返回主畫面。");
         put("Yes", "Oui", "Ja", "Sì", "Sim", "はい", "예", "是", "是");
         put("No", "Non", "Nein", "No", "Não", "いいえ", "아니요", "否", "否");
+        // Steam (Launcher, SteamLoginActivity)
+        put("Your friends see you in Persona 3 Portable while you play. You need to own the game on Steam. Offline play works the same.", "Vos amis vous voient dans Persona 3 Portable pendant que vous jouez. Vous devez posséder le jeu sur Steam. Le jeu hors ligne fonctionne pareil.", "Deine Freunde sehen dich in Persona 3 Portable, während du spielst. Du musst das Spiel auf Steam besitzen. Offline spielst du wie gewohnt.", "I tuoi amici ti vedono in Persona 3 Portable mentre giochi. Devi possedere il gioco su Steam. Offline si gioca come sempre.", "Seus amigos veem você em Persona 3 Portable enquanto joga. É preciso ter o jogo na Steam. Offline o jogo funciona igual.", "プレイ中、フレンドに「Persona 3 Portable」をプレイ中と表示されます。Steamでゲームを所有している必要があります。オフラインでも同じように遊べます。", "플레이하는 동안 친구에게 Persona 3 Portable 플레이 중으로 표시됩니다. Steam에서 게임을 소유하고 있어야 합니다. 오프라인에서도 똑같이 플레이할 수 있습니다.", "游玩时，好友会看到你正在玩 Persona 3 Portable。你需要在 Steam 上拥有该游戏。离线时照常游玩。", "遊玩時，好友會看到你正在玩 Persona 3 Portable。你需要在 Steam 上擁有該遊戲。離線時照常遊玩。");
+        put("Your Steam login expired: log in again.", "Votre session Steam a expiré : reconnectez-vous.", "Deine Steam-Anmeldung ist abgelaufen: Melde dich erneut an.", "L'accesso a Steam è scaduto: accedi di nuovo.", "Seu login da Steam expirou: entre novamente.", "Steamのログイン期限が切れました。もう一度ログインしてください。", "Steam 로그인이 만료되었습니다. 다시 로그인하세요.", "Steam 登录已过期，请重新登录。", "Steam 登入已過期，請重新登入。");
+        put("Logged in as %s", "Connecté : %s", "Angemeldet als %s", "Accesso eseguito: %s", "Conectado como %s", "ログイン中：%s", "로그인됨: %s", "已登录：%s", "已登入：%s");
+        put("Not logged in", "Non connecté", "Nicht angemeldet", "Accesso non eseguito", "Não conectado", "ログインしていません", "로그인하지 않음", "未登录", "未登入");
+        put("Log in", "Se connecter", "Anmelden", "Accedi", "Entrar", "ログイン", "로그인", "登录", "登入");
+        put("Log out", "Se déconnecter", "Abmelden", "Esci", "Sair", "ログアウト", "로그아웃", "退出登录", "登出");
+        put("Log in to Steam", "Connexion à Steam", "Bei Steam anmelden", "Accedi a Steam", "Entrar na Steam", "Steamにログイン", "Steam 로그인", "登录 Steam", "登入 Steam");
+        put("Your password is sent encrypted to Steam and is not stored. Only the access token Steam gives is stored, encrypted.", "Votre mot de passe est envoyé chiffré à Steam et n'est pas conservé. Seul le jeton d'accès fourni par Steam est conservé, chiffré.", "Dein Passwort wird verschlüsselt an Steam gesendet und nicht gespeichert. Nur das Zugriffstoken von Steam wird verschlüsselt gespeichert.", "La password viene inviata cifrata a Steam e non viene salvata. Viene salvato, cifrato, solo il token di accesso fornito da Steam.", "Sua senha é enviada criptografada à Steam e não é salva. Só o token de acesso fornecido pela Steam é salvo, criptografado.", "パスワードは暗号化してSteamに送信され、保存されません。Steamから受け取るアクセストークンだけを暗号化して保存します。", "비밀번호는 암호화되어 Steam으로 전송되며 저장되지 않습니다. Steam이 제공한 액세스 토큰만 암호화하여 저장합니다.", "密码会加密发送给 Steam，不会保存。仅加密保存 Steam 提供的访问令牌。", "密碼會加密傳送給 Steam，不會儲存。僅加密儲存 Steam 提供的存取權杖。");
+        put("Steam account name", "Nom de compte Steam", "Steam-Accountname", "Nome account di Steam", "Nome da conta Steam", "Steamアカウント名", "Steam 계정 이름", "Steam 帐户名称", "Steam 帳戶名稱");
+        put("Password", "Mot de passe", "Passwort", "Password", "Senha", "パスワード", "비밀번호", "密码", "密碼");
+        put("Steam Guard code", "Code Steam Guard", "Steam-Guard-Code", "Codice di Steam Guard", "Código do Steam Guard", "Steamガードコード", "Steam Guard 코드", "Steam 令牌验证码", "Steam Guard 代碼");
+        put("Enter your account name and password.", "Saisissez votre nom de compte et votre mot de passe.", "Gib deinen Accountnamen und dein Passwort ein.", "Inserisci il nome account e la password.", "Digite o nome da conta e a senha.", "アカウント名とパスワードを入力してください。", "계정 이름과 비밀번호를 입력하세요.", "请输入帐户名称和密码。", "請輸入帳戶名稱和密碼。");
+        put("Connecting to Steam…", "Connexion à Steam…", "Verbindung mit Steam…", "Connessione a Steam…", "Conectando à Steam…", "Steamに接続中…", "Steam에 연결 중…", "正在连接 Steam…", "正在連線至 Steam…");
+        put("The session could not be stored on this device.", "La session n'a pas pu être enregistrée sur cet appareil.", "Die Anmeldung konnte auf diesem Gerät nicht gespeichert werden.", "Impossibile salvare la sessione su questo dispositivo.", "Não foi possível salvar a sessão neste dispositivo.", "この端末にセッションを保存できませんでした。", "이 기기에 세션을 저장할 수 없습니다.", "无法在此设备上保存会话。", "無法在此裝置上儲存工作階段。");
+        put("Could not connect to Steam. Check your connection and try again.", "Connexion à Steam impossible. Vérifiez votre connexion et réessayez.", "Keine Verbindung zu Steam. Prüfe deine Verbindung und versuche es erneut.", "Impossibile connettersi a Steam. Controlla la connessione e riprova.", "Não foi possível conectar à Steam. Verifique sua conexão e tente de novo.", "Steamに接続できませんでした。接続を確認してもう一度お試しください。", "Steam에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.", "无法连接 Steam。请检查网络后重试。", "無法連線至 Steam。請檢查網路後重試。");
+        put("Wrong account name or password.", "Nom de compte ou mot de passe incorrect.", "Falscher Accountname oder falsches Passwort.", "Nome account o password errati.", "Nome da conta ou senha incorretos.", "アカウント名またはパスワードが違います。", "계정 이름 또는 비밀번호가 올바르지 않습니다.", "帐户名称或密码错误。", "帳戶名稱或密碼錯誤。");
+        put("Too many attempts. Wait a while and try again.", "Trop de tentatives. Attendez un peu et réessayez.", "Zu viele Versuche. Warte eine Weile und versuche es erneut.", "Troppi tentativi. Attendi un po' e riprova.", "Tentativas demais. Espere um pouco e tente de novo.", "試行回数が多すぎます。しばらくしてからお試しください。", "시도 횟수가 너무 많습니다. 잠시 후 다시 시도하세요.", "尝试次数过多，请稍后再试。", "嘗試次數過多，請稍後再試。");
+        put("The login expired. Try again.", "La connexion a expiré. Réessayez.", "Die Anmeldung ist abgelaufen. Versuche es erneut.", "L'accesso è scaduto. Riprova.", "O login expirou. Tente de novo.", "ログインの期限が切れました。もう一度お試しください。", "로그인이 만료되었습니다. 다시 시도하세요.", "登录已过期，请重试。", "登入已過期，請重試。");
+        put("Steam refused the login (error %d).", "Steam a refusé la connexion (erreur %d).", "Steam hat die Anmeldung abgelehnt (Fehler %d).", "Steam ha rifiutato l'accesso (errore %d).", "A Steam recusou o login (erro %d).", "Steamがログインを拒否しました（エラー %d）。", "Steam이 로그인을 거부했습니다(오류 %d).", "Steam 拒绝了登录（错误 %d）。", "Steam 拒絕了登入（錯誤 %d）。");
+        put("Send code", "Envoyer le code", "Code senden", "Invia codice", "Enviar código", "コードを送信", "코드 보내기", "提交验证码", "送出代碼");
+        put("Checking…", "Vérification…", "Wird geprüft…", "Verifica in corso…", "Verificando…", "確認中…", "확인 중…", "正在验证…", "正在驗證…");
+        put("Approve the login in the Steam app, then come back here.", "Approuvez la connexion dans l'application Steam, puis revenez ici.", "Bestätige die Anmeldung in der Steam-App und komm dann hierher zurück.", "Approva l'accesso nell'app di Steam, poi torna qui.", "Aprove o login no app da Steam e volte aqui.", "Steamアプリでログインを承認し、ここに戻ってください。", "Steam 앱에서 로그인을 승인한 후 여기로 돌아오세요.", "请在 Steam 应用中批准登录，然后返回此处。", "請在 Steam 應用程式中核准登入，然後返回此處。");
+        put("You can also type the Steam Guard code.", "Vous pouvez aussi saisir le code Steam Guard.", "Du kannst auch den Steam-Guard-Code eingeben.", "Puoi anche inserire il codice di Steam Guard.", "Você também pode digitar o código do Steam Guard.", "Steamガードコードを入力することもできます。", "Steam Guard 코드를 입력해도 됩니다.", "也可以输入 Steam 令牌验证码。", "也可以輸入 Steam Guard 代碼。");
+        put("Enter the code Steam sent you by e-mail.", "Saisissez le code que Steam vous a envoyé par e-mail.", "Gib den Code ein, den Steam dir per E-Mail geschickt hat.", "Inserisci il codice che Steam ti ha inviato via e-mail.", "Digite o código que a Steam enviou por e-mail.", "Steamからメールで届いたコードを入力してください。", "Steam이 이메일로 보낸 코드를 입력하세요.", "请输入 Steam 通过电子邮件发送的验证码。", "請輸入 Steam 透過電子郵件寄送的代碼。");
+        put("Enter the code from the Steam app.", "Saisissez le code de l'application Steam.", "Gib den Code aus der Steam-App ein.", "Inserisci il codice dell'app di Steam.", "Digite o código do app da Steam.", "Steamアプリのコードを入力してください。", "Steam 앱의 코드를 입력하세요.", "请输入 Steam 应用中的验证码。", "請輸入 Steam 應用程式中的代碼。");
+        put("That code is wrong. Try again.", "Ce code est incorrect. Réessayez.", "Der Code ist falsch. Versuche es erneut.", "Il codice è errato. Riprova.", "Código incorreto. Tente de novo.", "コードが違います。もう一度お試しください。", "코드가 올바르지 않습니다. 다시 시도하세요.", "验证码错误，请重试。", "代碼錯誤，請重試。");
+        // Steam achievements (Launcher, AchievementsActivity, GameActivity)
+        put("Steam achievements", "Succès Steam", "Steam-Errungenschaften", "Achievement di Steam", "Conquistas da Steam", "Steamの実績", "Steam 도전 과제", "Steam 成就", "Steam 成就");
+        put("Changes are made on your real Steam profile, and your friends may see them.", "Les modifications sont faites sur votre vrai profil Steam et vos amis peuvent les voir.", "Änderungen betreffen dein echtes Steam-Profil und können von deinen Freunden gesehen werden.", "Le modifiche vengono fatte sul tuo vero profilo Steam e i tuoi amici possono vederle.", "As mudanças são feitas no seu perfil real da Steam e seus amigos podem vê-las.", "変更は実際のSteamプロフィールに反映され、フレンドに見られる場合があります。", "변경 사항은 실제 Steam 프로필에 적용되며 친구가 볼 수 있습니다.", "更改会作用于您真实的 Steam 个人资料，好友可能会看到。", "變更會套用到您真實的 Steam 個人檔案，好友可能會看到。");
+        put("Refresh", "Actualiser", "Aktualisieren", "Aggiorna", "Atualizar", "更新", "새로 고침", "刷新", "重新整理");
+        put("Loading achievements…", "Chargement des succès…", "Errungenschaften werden geladen…", "Caricamento degli achievement…", "Carregando conquistas…", "実績を読み込み中…", "도전 과제 불러오는 중…", "正在加载成就…", "正在載入成就…");
+        put("Sending to Steam…", "Envoi à Steam…", "Wird an Steam gesendet…", "Invio a Steam…", "Enviando à Steam…", "Steamに送信中…", "Steam으로 보내는 중…", "正在发送到 Steam…", "正在傳送至 Steam…");
+        put("Steam did not accept the request (error %d).", "Steam n'a pas accepté la demande (erreur %d).", "Steam hat die Anfrage nicht angenommen (Fehler %d).", "Steam non ha accettato la richiesta (errore %d).", "A Steam não aceitou o pedido (erro %d).", "Steamがリクエストを受け付けませんでした（エラー %d）。", "Steam이 요청을 받아들이지 않았습니다(오류 %d).", "Steam 未接受请求（错误 %d）。", "Steam 未接受要求（錯誤 %d）。");
+        put("Steam gave no achievements for this game.", "Steam n'a fourni aucun succès pour ce jeu.", "Steam hat für dieses Spiel keine Errungenschaften geliefert.", "Steam non ha fornito achievement per questo gioco.", "A Steam não informou conquistas para este jogo.", "このゲームの実績をSteamから取得できませんでした。", "Steam에서 이 게임의 도전 과제를 받지 못했습니다.", "Steam 未提供此游戏的成就。", "Steam 未提供此遊戲的成就。");
+        put("%d of %d unlocked", "%d sur %d débloqués", "%d von %d freigeschaltet", "%d di %d sbloccati", "%d de %d desbloqueadas", "%d / %d 解除済み", "%d / %d 달성", "已解锁 %d / %d", "已解鎖 %d / %d");
+        put("Steam reserves some achievements for the game's servers: they cannot be changed here.", "Steam réserve certains succès aux serveurs du jeu : ils ne peuvent pas être modifiés ici.", "Steam behält einige Errungenschaften den Spielservern vor: Sie können hier nicht geändert werden.", "Steam riserva alcuni achievement ai server del gioco: qui non si possono modificare.", "A Steam reserva algumas conquistas aos servidores do jogo: elas não podem ser alteradas aqui.", "一部の実績はゲームのサーバー専用のため、ここでは変更できません。", "일부 도전 과제는 게임 서버만 변경할 수 있어 여기서 바꿀 수 없습니다.", "部分成就仅限游戏服务器更改，无法在此修改。", "部分成就僅限遊戲伺服器變更，無法在此修改。");
+        put("Hidden: tap to see the description (it may give away the story).", "Caché : touchez pour voir la description (elle peut révéler l'histoire).", "Versteckt: Tippe, um die Beschreibung zu sehen (sie kann die Handlung verraten).", "Nascosto: tocca per vedere la descrizione (può rivelare la storia).", "Oculta: toque para ver a descrição (pode revelar a história).", "非公開：タップすると説明を表示します（ネタバレの可能性があります）。", "숨김: 탭하면 설명이 표시됩니다(스토리가 노출될 수 있음).", "隐藏：点按查看说明（可能剧透）。", "隱藏：點按查看說明（可能劇透）。");
+        put("Steam does not give this achievement's description.", "Steam ne donne pas la description de ce succès.", "Steam liefert keine Beschreibung dieser Errungenschaft.", "Steam non fornisce la descrizione di questo achievement.", "A Steam não informa a descrição desta conquista.", "この実績の説明はSteamから提供されていません。", "Steam에서 이 도전 과제의 설명을 제공하지 않습니다.", "Steam 未提供此成就的说明。", "Steam 未提供此成就的說明。");
+        put("Remove", "Retirer", "Entfernen", "Rimuovi", "Remover", "取り消す", "제거", "移除", "移除");
+        put("Unlock", "Débloquer", "Freischalten", "Sblocca", "Desbloquear", "解除する", "잠금 해제", "解锁", "解鎖");
+        put("Remove “%s”?", "Retirer « %s » ?", "„%s“ entfernen?", "Rimuovere “%s”?", "Remover “%s”?", "「%s」を取り消しますか？", "“%s”을(를) 제거할까요?", "移除“%s”？", "移除「%s」？");
+        put("Unlock “%s”?", "Débloquer « %s » ?", "„%s“ freischalten?", "Sbloccare “%s”?", "Desbloquear “%s”?", "「%s」を解除しますか？", "“%s”의 잠금을 해제할까요?", "解锁“%s”？", "解鎖「%s」？");
+        put("It will be removed from your Steam profile. If you get it again it will have a new date: the current one is lost.", "Il sera retiré de votre profil Steam. Si vous l'obtenez à nouveau, il aura une nouvelle date : l'actuelle est perdue.", "Sie wird aus deinem Steam-Profil entfernt. Erhältst du sie erneut, bekommt sie ein neues Datum: Das jetzige geht verloren.", "Verrà rimosso dal tuo profilo Steam. Se lo ottieni di nuovo avrà una nuova data: quella attuale va persa.", "Ela será removida do seu perfil da Steam. Se você a conseguir de novo, terá outra data: a atual será perdida.", "Steamプロフィールから取り消されます。再び獲得すると新しい日付になり、現在の日付は失われます。", "Steam 프로필에서 제거됩니다. 다시 달성하면 새 날짜로 표시되고 현재 날짜는 사라집니다.", "它将从您的 Steam 个人资料中移除。再次获得时会显示新日期，当前日期将丢失。", "它將從您的 Steam 個人檔案中移除。再次獲得時會顯示新日期，目前的日期將會遺失。");
+        put("It will appear on your Steam profile with today's date.", "Il apparaîtra sur votre profil Steam avec la date du jour.", "Sie erscheint mit dem heutigen Datum in deinem Steam-Profil.", "Apparirà sul tuo profilo Steam con la data di oggi.", "Ela aparecerá no seu perfil da Steam com a data de hoje.", "今日の日付でSteamプロフィールに表示されます。", "오늘 날짜로 Steam 프로필에 표시됩니다.", "它将以今天的日期显示在您的 Steam 个人资料中。", "它將以今天的日期顯示在您的 Steam 個人檔案中。");
+        put("Achievement unlocked: %s", "Succès débloqué : %s", "Errungenschaft freigeschaltet: %s", "Achievement sbloccato: %s", "Conquista desbloqueada: %s", "実績を解除しました：%s", "도전 과제 달성: %s", "已解锁成就：%s", "已解鎖成就：%s");
+        put("Test: “%s” would unlock now", "Test : « %s » serait débloqué maintenant", "Test: „%s“ würde jetzt freigeschaltet", "Test: “%s” verrebbe sbloccato ora", "Teste: “%s” seria desbloqueada agora", "テスト：「%s」が解除される場面です", "테스트: 지금 “%s” 달성", "测试：此时将解锁“%s”", "測試：此時將解鎖「%s」");
+        put("Achievements", "Succès", "Errungenschaften", "Achievement", "Conquistas", "実績", "도전 과제", "成就", "成就");
+        put("Achievements: %s", "Succès : %s", "Errungenschaften: %s", "Achievement: %s", "Conquistas: %s", "実績：%s", "도전 과제: %s", "成就：%s", "成就：%s");
 
     }
 }
